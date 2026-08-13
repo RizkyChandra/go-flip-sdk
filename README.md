@@ -90,7 +90,7 @@ Every network method accepts `context.Context`. Path values are escaped and quer
 
 ## Specification assumptions
 
-- `FLIP.md` shows only the API root for settlement status. The isolated default is `flip.SettlementStatusPath` (`v3/settlement-report/status`). Override the main base URL when a deployment routes this operation differently.
+- `FLIP.md` omits the settlement-status path. The SDK uses the route from Flip's generated API reference: `v3/settlement/settlement-report/check-status` (`flip.SettlementStatusPath`).
 - The duplicated KYC repair prefix in the example is treated as a documentation typo; the SDK uses `{kycBase}/users/{agent_id}/repair`.
 - The KYC provinces request says `us` once while all adjacent endpoints use `user_type`; the SDK sends `user_type`.
 - Static VA has no default because the document provides only `flip-staging-domain`.

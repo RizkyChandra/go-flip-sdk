@@ -154,9 +154,9 @@ func TestResponseBodyClosed(t *testing.T) {
 	}
 }
 
-func TestSettlementStatusAssumption(t *testing.T) {
+func TestSettlementStatusPath(t *testing.T) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v3/settlement-report/status" || r.URL.Query().Get("request_id") != "r&1" {
+		if r.URL.Path != "/v3/settlement/settlement-report/check-status" || r.URL.Query().Get("request_id") != "r&1" {
 			t.Fatalf("URL=%s", r.URL)
 		}
 		_, _ = w.Write([]byte(`{"status":"pending"}`))
@@ -164,6 +164,41 @@ func TestSettlementStatusAssumption(t *testing.T) {
 	c, _ := NewClient("u", "p", WithBaseURL("https://test.invalid"), WithHTTPClient(testHTTPClient(h)))
 	if _, err := c.Settlements.Status(context.Background(), SettlementStatusOptions{RequestID: ptr("r&1")}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestMultipartUploadsRejectMissingFileData(t *testing.T) {
+	c, _ := NewClient("u", "p", WithKYCBaseURL("https://kyc.invalid"), WithHTTPClient(testHTTPClient(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Fatal("invalid upload must not send an HTTP request")
+	}))))
+	tests := []struct {
+		name string
+		call func() error
+	}{
+		{"identity image", func() error {
+			_, err := c.KYC.UploadIdentityImage(context.Background(), "1", IdentityImageRequest{})
+			return err
+		}},
+		{"document", func() error {
+			_, err := c.KYC.UploadDocuments(context.Background(), KYCDocumentsRequest{StudentCard: &Upload{Filename: "student-card.jpg"}})
+			return err
+		}},
+		{"repair image", func() error {
+			_, err := c.KYC.RepairIdentityImage(context.Background(), "1", "request", 1, Upload{})
+			return err
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					t.Fatalf("panicked: %v", recovered)
+				}
+			}()
+			if err := tt.call(); err == nil {
+				t.Fatal("expected validation error")
+			}
+		})
 	}
 }
 

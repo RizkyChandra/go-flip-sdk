@@ -7,8 +7,8 @@ import (
 	"net/url"
 )
 
-// SettlementStatusPath is the assumed status endpoint because FLIP.md shows only the API root for this operation.
-const SettlementStatusPath = "v3/settlement-report/status"
+// SettlementStatusPath is the settlement report status endpoint.
+const SettlementStatusPath = "v3/settlement/settlement-report/check-status"
 
 type SettlementService struct{ client *Client }
 type GenerateSettlementRequest struct {

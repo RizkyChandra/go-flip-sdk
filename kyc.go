@@ -103,6 +103,12 @@ func multipartBody(fields map[string]string, files map[string]*Upload) (*bytes.B
 		if f == nil {
 			continue
 		}
+		if f.Filename == "" {
+			return nil, "", fmt.Errorf("flip: %s filename is required", k)
+		}
+		if f.Reader == nil {
+			return nil, "", fmt.Errorf("flip: %s reader is required", k)
+		}
 		p, err := w.CreateFormFile(k, f.Filename)
 		if err != nil {
 			return nil, "", err
