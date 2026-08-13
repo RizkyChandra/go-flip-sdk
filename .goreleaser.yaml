@@ -1,0 +1,21 @@
+version: 2
+
+builds:
+  - skip: true
+
+archives: []
+
+source:
+  enabled: true
+  name_template: "{{ .ProjectName }}_{{ .Version }}_source"
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  draft: false
+  prerelease: auto
+
+changelog:
+  use: git
+  sort: asc
